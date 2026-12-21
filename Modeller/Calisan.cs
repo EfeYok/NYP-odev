@@ -63,6 +63,24 @@ namespace ProjeTakip.Modeller
             }
         }
 
+        internal void IsCikar(IsKalemi isKalemi)
+        {
+            _atananIsler.Remove(isKalemi);
+        }
+
+        public int TamamlanmamisIsSayisi()
+        {
+            int sayac = 0;
+            foreach (IsKalemi isKalemi in _atananIsler)
+            {
+                if (isKalemi.Durum != IsDurumu.Tamamlandi)
+                {
+                    sayac++;
+                }
+            }
+            return sayac;
+        }
+
         public bool Eslesir(string metin)
         {
             if (string.IsNullOrWhiteSpace(metin))

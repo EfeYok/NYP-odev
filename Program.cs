@@ -1,3 +1,4 @@
+using ProjeTakip.Arayuzler;
 using ProjeTakip.Hatalar;
 using ProjeTakip.Modeller;
 using ProjeTakip.Servisler;
@@ -35,8 +36,14 @@ while (devam)
                 TumunuListeleEkrani(proje);
                 break;
             case "4":
+                AraEkrani(proje);
+                break;
             case "5":
+                IsAtaEkrani(proje);
+                break;
             case "6":
+                IsTamamlaEkrani(proje);
+                break;
             case "7":
                 Console.WriteLine("Bu özellik sonraki adımda eklenecek.");
                 break;
@@ -155,4 +162,56 @@ static void TumunuListeleEkrani(Proje proje)
             Console.WriteLine(isKalemi);
         }
     }
+}
+
+static void AraEkrani(Proje proje)
+{
+    Console.Write("Aranacak metin (ad, başlık veya açıklama): ");
+    string metin = Console.ReadLine() ?? string.Empty;
+
+    List<IAranabilir> sonuclar = proje.Ara(metin);
+
+    Console.WriteLine();
+    Console.WriteLine($"--- Arama Sonuçları ({sonuclar.Count}) ---");
+    if (sonuclar.Count == 0)
+    {
+        Console.WriteLine("Eşleşen kayıt bulunamadı.");
+    }
+    else
+    {
+        foreach (IAranabilir kayit in sonuclar)
+        {
+            Console.WriteLine(kayit);
+        }
+    }
+}
+
+static void IsAtaEkrani(Proje proje)
+{
+    Console.Write("İş Kalemi ID: ");
+    if (!int.TryParse(Console.ReadLine(), out int isId))
+    {
+        throw new GecersizIslemException("Geçerli bir iş kalemi ID'si girin.");
+    }
+
+    Console.Write("Çalışan ID: ");
+    if (!int.TryParse(Console.ReadLine(), out int calisanId))
+    {
+        throw new GecersizIslemException("Geçerli bir çalışan ID'si girin.");
+    }
+
+    proje.Ata(isId, calisanId);
+    Console.WriteLine($"#{isId} numaralı iş kalemi #{calisanId} numaralı çalışana atandı.");
+}
+
+static void IsTamamlaEkrani(Proje proje)
+{
+    Console.Write("Tamamlanacak İş Kalemi ID: ");
+    if (!int.TryParse(Console.ReadLine(), out int isId))
+    {
+        throw new GecersizIslemException("Geçerli bir iş kalemi ID'si girin.");
+    }
+
+    proje.Tamamla(isId);
+    Console.WriteLine($"#{isId} numaralı iş kalemi tamamlandı olarak işaretlendi.");
 }
