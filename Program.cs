@@ -17,6 +17,7 @@ while (devam)
     Console.WriteLine("5. İş ata");
     Console.WriteLine("6. İş tamamla");
     Console.WriteLine("7. Geciken işler raporu");
+    Console.WriteLine("Ö. Örnek verileri yükle");
     Console.WriteLine("0. Çıkış");
     Console.Write("Seçiminiz: ");
 
@@ -45,14 +46,19 @@ while (devam)
                 IsTamamlaEkrani(proje);
                 break;
             case "7":
-                Console.WriteLine("Bu özellik sonraki adımda eklenecek.");
+                GecikenlerRaporEkrani(proje);
+                break;
+            case "ö":
+            case "Ö":
+                proje.OrnekVerileriYukle();
+                Console.WriteLine("Örnek veriler başarıyla yüklendi.");
                 break;
             case "0":
                 devam = false;
                 Console.WriteLine("Çıkış yapılıyor...");
                 break;
             default:
-                Console.WriteLine("Geçersiz seçim. Lütfen 0-7 arası bir değer girin.");
+                Console.WriteLine("Geçersiz seçim. Lütfen 0-7 arası bir değer veya Ö girin.");
                 break;
         }
     }
@@ -188,6 +194,21 @@ static void AraEkrani(Proje proje)
 
 static void IsAtaEkrani(Proje proje)
 {
+    Console.WriteLine();
+    Console.WriteLine("--- Mevcut İş Kalemleri ---");
+    foreach (IsKalemi isKalemi in proje.IsKalemleri)
+    {
+        Console.WriteLine(isKalemi);
+    }
+
+    Console.WriteLine();
+    Console.WriteLine("--- Mevcut Çalışanlar ---");
+    foreach (Calisan calisan in proje.Calisanlar)
+    {
+        Console.WriteLine(calisan);
+    }
+
+    Console.WriteLine();
     Console.Write("İş Kalemi ID: ");
     if (!int.TryParse(Console.ReadLine(), out int isId))
     {
@@ -206,6 +227,14 @@ static void IsAtaEkrani(Proje proje)
 
 static void IsTamamlaEkrani(Proje proje)
 {
+    Console.WriteLine();
+    Console.WriteLine("--- Mevcut İş Kalemleri ---");
+    foreach (IsKalemi isKalemi in proje.IsKalemleri)
+    {
+        Console.WriteLine(isKalemi);
+    }
+
+    Console.WriteLine();
     Console.Write("Tamamlanacak İş Kalemi ID: ");
     if (!int.TryParse(Console.ReadLine(), out int isId))
     {
@@ -214,4 +243,25 @@ static void IsTamamlaEkrani(Proje proje)
 
     proje.Tamamla(isId);
     Console.WriteLine($"#{isId} numaralı iş kalemi tamamlandı olarak işaretlendi.");
+}
+
+static void GecikenlerRaporEkrani(Proje proje)
+{
+    List<IsKalemi> gecikenler = proje.GecikenleriGetir();
+
+    Console.WriteLine();
+    Console.WriteLine($"--- Geciken İşler Raporu ({gecikenler.Count} kayıt) ---");
+    if (gecikenler.Count == 0)
+    {
+        Console.WriteLine("Geciken iş kalemi bulunmamaktadır.");
+        return;
+    }
+
+    foreach (IsKalemi isKalemi in gecikenler)
+    {
+        string tur = isKalemi.GetType().Name;
+        string atanan = isKalemi.AtananCalisan != null ? isKalemi.AtananCalisan.AdSoyad : "Atanmadı";
+        int gecikenGun = (DateTime.Now.Date - isKalemi.SonTarih.Date).Days;
+        Console.WriteLine($"[{tur}] #{isKalemi.Id} {isKalemi.Baslik} | Son Tarih: {isKalemi.SonTarih:dd.MM.yyyy} ({gecikenGun} gün gecikti) | Atanan: {atanan}");
+    }
 }

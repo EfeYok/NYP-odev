@@ -9,6 +9,7 @@ namespace ProjeTakip.Servisler
         private const int MaksimumAktifIsSayisi = 5;
 
         private string _ad = string.Empty;
+        private bool _ornekVerilerYuklendi = false;
         private readonly List<Calisan> _calisanlar = new();
         private readonly List<IsKalemi> _isKalemleri = new();
 
@@ -133,6 +134,58 @@ namespace ProjeTakip.Servisler
             }
 
             isKalemi.Durum = IsDurumu.Tamamlandi;
+        }
+
+        public List<IsKalemi> GecikenleriGetir()
+        {
+            List<IsKalemi> gecikenler = new();
+
+            foreach (IsKalemi isKalemi in _isKalemleri)
+            {
+                if (isKalemi.GeciktiMi())
+                {
+                    gecikenler.Add(isKalemi);
+                }
+            }
+
+            return gecikenler;
+        }
+
+        public void OrnekVerileriYukle()
+        {
+            if (_ornekVerilerYuklendi)
+            {
+                throw new GecersizIslemException("Örnek veriler zaten yüklendi.");
+            }
+
+            Calisan c1 = new Calisan("Ahmet Demir", "Backend Geliştirici");
+            Calisan c2 = new Calisan("Zeynep Kaya", "Frontend Geliştirici");
+            Calisan c3 = new Calisan("Mehmet Öz", "Test Mühendisi");
+
+            CalisanEkle(c1);
+            CalisanEkle(c2);
+            CalisanEkle(c3);
+
+            IsKalemi is1 = new Gorev("Giriş API'si", "Kullanıcı doğrulama uç noktası", 3, DateTime.Now.AddDays(-10));
+            IsKalemi is2 = new HataKaydi("Ödeme Ekranı Çökmesi", "Sepet onayında null hatası", true, DateTime.Now.AddDays(-5));
+            IsKalemi is3 = new Arastirma("Önbellek Mimarisi", "Redis ve bellek içi önbellek karşılaştırması", "Performans", DateTime.Now.AddDays(-20));
+            IsKalemi is4 = new Gorev("Arayüz Tasarımı", "Ana sayfa bileşenlerinin hazırlanması", 2);
+            IsKalemi is5 = new HataKaydi("Logo Hizalama Hatası", "Mobil görünümde logo kayıyor", false);
+            IsKalemi is6 = new Gorev("Birim Testleri", "Servis katmanı testlerinin yazılması", 1, DateTime.Now.AddDays(-8));
+
+            IsKalemiEkle(is1);
+            IsKalemiEkle(is2);
+            IsKalemiEkle(is3);
+            IsKalemiEkle(is4);
+            IsKalemiEkle(is5);
+            IsKalemiEkle(is6);
+
+            Ata(is1.Id, c1.Id);
+            Ata(is2.Id, c3.Id);
+            Ata(is4.Id, c2.Id);
+            Ata(is6.Id, c1.Id);
+            Tamamla(is6.Id);
+            _ornekVerilerYuklendi = true;
         }
 
         private Calisan CalisanBul(int calisanId)
